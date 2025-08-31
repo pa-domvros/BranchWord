@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Branch out the Word</title>
+  <style>
+    :root {
+      --bg: linear-gradient(135deg, #e0f0ff, #ffd9e6);
+      --ink: #0b1220;
+      --muted: #334155;
+      --line: #0b1220;
+      --btn: #0b1220;
+      --good: #16a34a;
+      --bad: #dc2626;
+      --header-bg: linear-gradient(135deg, #d9e0ff, #f0e6ff);
+    }
+    html, body {
+      height: 100%;
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Arial, sans-serif;
+      color: var(--ink);
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    /* Main container for centering content */
+    #app-container {
+      width: 100%;
+      max-width: 1000px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      padding: 0 10px;
+      box-sizing: border-box;
+    }
+
+    /* Top bar */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: var(--header-bg);
+      backdrop-filter: saturate(1.2) blur(4px);
+      border-bottom: 5px solid var(--line);
+      padding: 8px 10px;
+      width: 100%;
+      box-sizing: border-box;
+    }
+    .bar {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .title-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+    }
+    .title {
+      font-weight: 900;
+      font-size: clamp(16px, 2.5vw, 26px);
+      letter-spacing: 0.5px;
+      margin-bottom: 2px;
+    }
+    .credit {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: -5px;
+      font-weight: bold;
+    }
+    .controls {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .btn {
+      appearance: none;
+      border: 3px solid var(--btn);
+      background: #fff;
+      padding: 8px 12px;
+      font-weight: 800;
+      cursor: pointer;
+      border-radius: 10px;
+      transition: transform 0.1s ease;
+      font-size: 12px;
+    }
+    .btn:active {
+      transform: translateY(1px);
+    }
+    
+    /* Main content */
+    main {
+      flex-grow: 1;
+      width: 100%;
+      max-width: 1000px;
+      padding: 8px 10px;
+      box-sizing: border-box;
+    }
+    
+    /* Layout for the main content area */
+    .main-layout {
+      display: flex;
+      gap: 20px;
+      width: 100%;
+    }
+
+    .left-panel {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      padding-top: 10px;
+      flex: 1;
+    }
+    
+    .letter-display {
+      font-size: clamp(2rem, 8vw, 6rem);
+      font-weight: 900;
+      text-align: center;
+      color: #334155;
+    }
+
+    .timer-face {
+      font-weight: 900;
+      font-size: clamp(24px, 6vw, 48px);
+      border: 4px solid var(--line);
+      border-radius: 14px;
+      padding: 10px;
+      text-align: center;
+      background: #fff;
+      margin-top: 5px;
+    }
+    
+    .grid-container {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      width: 100%;
+      flex: 2;
+    }
+
+    .category-card {
+      background: linear-gradient(135deg, #ffe5e5, #fff0f5);
+      border: 4px solid var(--line);
+      border-radius: 14px;
+      padding: 8px;
+      box-shadow: 0 8px 20px rgba(16, 20, 40, 0.08);
+      display: flex;
+      flex-direction: column;
+    }
+    .category-card.adjectives { background: linear-gradient(135deg, #e5ffed, #f0fff5); }
+    .category-card.nouns { background: linear-gradient(135deg, #e5f5ff, #f0faff); }
+    .category-card.ment { background: linear-gradient(135deg, #fffae5, #fffcf0); }
+    .category-card.eight { background: linear-gradient(135deg, #ffe5f5, #fff0fb); }
+    .category-card.synonyms { background: linear-gradient(135deg, #f3e5ff, #f8f0ff); }
+    .category-card.antonyms { background: linear-gradient(135deg, #e5fffb, #f0ffff); }
+
+    .category-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 0 0 5px;
+      font-size: clamp(16px, 2vw, 22px);
+    }
+    .category-title span {
+      font-weight: 800;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    textarea {
+      flex-grow: 1;
+      width: 100%;
+      min-height: 70px;
+      font-family: inherit;
+      font-size: 14px;
+      padding: 6px;
+      border: 2px solid var(--muted);
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.7);
+      box-sizing: border-box;
+    }
+
+    .timer-controls {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+    .timer-inputs {
+      display: flex;
+      gap: 4px;
+      align-items: center;
+    }
+    .timer-inputs input {
+      width: 50px;
+      text-align: center;
+      font-size: 12px;
+    }
+    
+    /* Footer */
+    footer {
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      padding: 8px;
+      margin-top: 8px;
+      width: 100%;
+      font-weight: bold;
+    }
+    .page-footer {
+      display: block;
+    }
+
+    /* Rules Modal */
+    .modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.7);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: 20px;
+      box-sizing: border-box;
+    }
+
+    .modal-content {
+      background: #fff;
+      padding: 20px;
+      border-radius: 10px;
+      max-width: 700px;
+      width: 100%;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    .close-btn {
+      float: right;
+      font-size: 24px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .modal h2 {
+      margin-top: 0;
+      border-bottom: 2px solid #eee;
+      padding-bottom: 10px;
+    }
+    .modal h3 {
+      margin-top: 20px;
+      border-bottom: 1px solid #ddd;
+    }
+  </style>
+</head>
+<body>
+  <div id="app-container">
+    <header>
+      <div class="bar">
+        <div class="title-wrap">
+          <div class="title">Branch out the Word</div>
+          <div class="credit"><i>Created by Panagiotis Domvros, English and Drama Teacher</i></div>
+        </div>
+        <div class="controls">
+          <button class="btn" id="newRoundBtn">New Round</button>
+          <button class="btn" id="startBtn">Start ▶</button>
+          <button class="btn" id="stopBtn">Stop ◼</button>
+          <button class="btn" id="rulesBtn">Rules</button>
+          <button class="btn" id="handoutBtn">Handout</button>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <div class="main-layout">
+        <div class="left-panel">
+          <div class="letter-display" id="current-letter">A</div>
+          <div class="timer-face" id="timer-face">02:00</div>
+          <div class="timer-controls">
+            <div class="timer-inputs">
+              <label>Mins: <input id="mins" type="number" min="0" value="2"></label>
+              <label>Secs: <input id="secs" type="number" min="0" max="59" value="0"></label>
+              <button class="btn" id="setTimerBtn">Set</button>
+            </div>
+          </div>
+        </div>
+        
+        <div class="grid-container">
+          <div class="category-card synonyms">
+            <div class="category-title">Pairs of Synonyms <span>3 pts/pair</span></div>
+            <textarea id="synonyms-input"></textarea>
+          </div>
+          <div class="category-card antonyms">
+            <div class="category-title">Pairs of Antonyms <span>3 pts/pair</span></div>
+            <textarea id="antonyms-input"></textarea>
+          </div>
+          <div class="category-card eight">
+            <div class="category-title">8-Letter Words <span>2 pts/word</span></div>
+            <textarea id="eight-letter-input"></textarea>
+          </div>
+          <div class="category-card ment">
+            <div class="category-title">Words with the Suffix -ment <span>2 pts/word</span></div>
+            <textarea id="ment-suffix-input"></textarea>
+          </div>
+          <div class="category-card adjectives">
+            <div class="category-title">Adjectives <span>1 pt/word</span></div>
+            <textarea id="adjectives-input"></textarea>
+          </div>
+          <div class="category-card nouns">
+            <div class="category-title">Proper Nouns <span>1 pt/word</span></div>
+            <textarea id="proper-nouns-input"></textarea>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <footer>
+      <div class="page-footer">✨✍️ Created by Panagiotis Domvros, English and Drama Teacher, All Rights Reserved ✍️✨</div>
+    </footer>
+  </div>
+
+  <div id="rulesModal" class="modal">
+    <div class="modal-content">
+      <span class="close-btn" id="closeRulesBtn">&times;</span>
+      <h2>Rules: Branch out the Word</h2>
+      <p>For each category, write as many words as you can think of that begin with the assigned letter. No word may be used in more than one category.</p>
+
+      <h3>Pairs of Synonyms (3 pts per pair)</h3>
+      <p>Both words need to start with the same letter.</p>
+      <p><strong>Example for A:</strong> amazing/awesome, alive/animated, antagonist/adversary</p>
+
+      <h3>Pairs of Antonyms (3 pts per pair)</h3>
+      <p>Both words need to start with the same letter.</p>
+      <p><strong>Example for A:</strong> aggravate/aid, absent/attending, abandon/accept</p>
+
+      <h3>8-Letter Words (2 pts each)</h3>
+      <p>Only words that are exactly 8 letters long and begin with the assigned letter count.</p>
+      <p><strong>Example for A:</strong> approval, adorable, activate, accurate</p>
+
+      <h3>Words with the Suffix -ment (2 pts each)</h3>
+      <p>Words must have the `-ment` suffix and begin with the assigned letter.</p>
+      <p><strong>Example for A:</strong> agreement, argument, arrangement, annulment</p>
+
+      <h3>Adjectives (1 pt each)</h3>
+      <p>Any adjective beginning with the assigned letter.</p>
+      <p><strong>Example for A:</strong> afraid, alert, anxious, awake</p>
+
+      <h3>Proper Nouns (1 pt each)</h3>
+      <p>Proper nouns must be well-known. For people, both the first and last name must begin with the assigned letter.</p>
+      <p><strong>Example for A:</strong> Australia, Arkansas, Apple, Amazon, Arthur Ashe</p>
+
+      <p>The score is automatically calculated when you click **Stop** or when the timer runs out. Duplicate words will not be counted.</p>
+    </div>
+  </div>
+
+  <script>
+    const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+    let currentLetter = '';
+    let timerInterval = null;
+    let timeLeft = 0;
+    
+    const inputs = {
+      synonyms: document.getElementById('synonyms-input'),
+      antonyms: document.getElementById('antonyms-input'),
+      eight: document.getElementById('eight-letter-input'),
+      ment: document.getElementById('ment-suffix-input'),
+      adjectives: document.getElementById('adjectives-input'),
+      nouns: document.getElementById('proper-nouns-input')
+    };
+
+    function startTimer() {
+      if (timerInterval) return;
+      if (timeLeft <= 0) {
+        setTime();
+      }
+      updateTimer();
+      timerInterval = setInterval(() => {
+        timeLeft--;
+        updateTimer();
+        if (timeLeft <= 0) {
+          stopTimer();
+          calculateScore();
+        }
+      }, 1000);
+    }
+
+    function stopTimer() {
+      clearInterval(timerInterval);
+      timerInterval = null;
+    }
+
+    function setTime() {
+      const mins = parseInt(document.getElementById('mins').value || '0', 10);
+      const secs = parseInt(document.getElementById('secs').value || '0', 10);
+      timeLeft = mins * 60 + secs;
+      updateTimer();
+    }
+
+    function updateTimer() {
+      const minutes = Math.floor(timeLeft / 60).toString().padStart(2, '0');
+      const seconds = (timeLeft % 60).toString().padStart(2, '0');
+      document.getElementById('timer-face').textContent = `${minutes}:${seconds}`;
+    }
+
+    function calculateScore() {
+      stopTimer();
+      let totalScore = 0;
+      let allWords = new Set();
+      let duplicateWords = new Set();
+
+      // Collect all words and check for duplicates
+      for (const key in inputs) {
+        const words = inputs[key].value.split('\n').map(word => word.trim().toLowerCase()).filter(word => word !== '');
+        words.forEach(word => {
+          if (allWords.has(word)) {
+            duplicateWords.add(word);
+          }
+          allWords.add(word);
+        });
+      }
+
+      // Calculate score for each category, ignoring duplicates
+      const getUniqueWords = (key) => inputs[key].value.split('\n').map(w => w.trim().toLowerCase()).filter(w => w !== '' && !duplicateWords.has(w));
+
+      // Pairs of Synonyms
+      const synonyms = getUniqueWords('synonyms');
+      totalScore += Math.floor(synonyms.length / 2) * 3;
+
+      // Pairs of Antonyms
+      const antonyms = getUniqueWords('antonyms');
+      totalScore += Math.floor(antonyms.length / 2) * 3;
+
+      // 8-Letter Words
+      const eightLetterWords = getUniqueWords('eight').filter(word => word.length === 8 && word.startsWith(currentLetter.toLowerCase()));
+      totalScore += eightLetterWords.length * 2;
+      
+      // Words with -ment Suffix
+      const mentSuffixWords = getUniqueWords('ment').filter(word => word.endsWith('ment') && word.startsWith(currentLetter.toLowerCase()));
+      totalScore += mentSuffixWords.length * 2;
+
+      // Adjectives
+      const adjectives = getUniqueWords('adjectives').filter(word => word.startsWith(currentLetter.toLowerCase()));
+      totalScore += adjectives.length * 1;
+      
+      // Proper Nouns (validation based on starting with the letter)
+      const properNouns = getUniqueWords('nouns').filter(word => word.startsWith(currentLetter.toLowerCase()));
+      totalScore += properNouns.length * 1;
+    }
+
+    function newRound() {
+      stopTimer();
+      const randomLetter = letters[Math.floor(Math.random() * letters.length)];
+      currentLetter = randomLetter;
+      document.getElementById('current-letter').textContent = randomLetter;
+      for (const key in inputs) {
+        inputs[key].value = '';
+      }
+      setTime();
+    }
+
+    function buildHandoutHTML() {
+      const handoutBody = `
+        <div class="handout-sheet">
+          <h1>Branch out the Word</h1>
+          <div class="credit-line">Created by Panagiotis Domvros, English and Drama Teacher</div>
+          <div style="text-align:center;">
+            Your answers must begin with this letter:
+            <span class="handout-letter-input"></span>
+          </div>
+          <div class="handout-details">For each category, write as many words as you can think of that begin with the assigned letter. No word may be used in more than one category.</div>
+          <br>
+          <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px;">
+            <div class="category-section">
+              <h3>Pairs of Synonyms</h3>
+              <span class="word-line"></span>
+              <span class="word-line"></span>
+            </div>
+            <div class="category-section">
+              <h3>Pairs of Antonyms</h3>
+              <span class="word-line"></span>
+              <span class="word-line"></span>
+            </div>
+            <div class="category-section">
+              <h3>8-Letter Words</h3>
+              <span class="word-line"></span>
+              <span class="word-line"></span>
+            </div>
+            <div class="category-section">
+              <h3>Words with the Suffix -ment</h3>
+              <span class="word-line"></span>
+              <span class="word-line"></span>
+            </div>
+            <div class="category-section">
+              <h3>Adjectives</h3>
+              <span class="word-line"></span>
+              <span class="word-line"></span>
+            </div>
+            <div class="category-section">
+              <h3>Proper Nouns</h3>
+              <span class="word-line"></span>
+              <span class="word-line"></span>
+            </div>
+          </div>
+          <br>
+          <div class="footer-line">✨✍️ Created by Panagiotis Domvros, English and Drama Teacher, All Rights Reserved ✍️✨</div>
+        </div>
+      `;
+      const w = window.open('', '_blank');
+      if (w) {
+        w.document.open();
+        w.document.write(`
+          <!DOCTYPE html>
+          <html>
+          <head>
+            <title>Branch out the Word Handout</title>
+            <style>
+                @media print {
+                    .handout-sheet { font-family: Arial, sans-serif; padding: 5mm; font-size: 10pt; line-height: 1.2; }
+                    .handout-sheet h1 { font-size: 16pt; margin-bottom: 2mm; }
+                    .handout-sheet .credit-line { font-size: 8pt; margin-bottom: 10mm; }
+                    .handout-sheet .handout-letter-input { font-size: 14pt; width: 30mm; height: 8mm; margin: 5mm 0; }
+                    .handout-sheet .handout-details { margin-bottom: 10mm; }
+                    .handout-sheet .category-section h3 { font-size: 12pt; margin-top: 5mm; margin-bottom: 2mm; }
+                    .word-line { display: block; border-bottom: 1px solid #000; height: 10mm; margin-bottom: 2mm; }
+                    .handout-sheet .footer-line { font-size: 8pt; margin-top: 5mm; }
+                    @page { size: A4; margin: 10mm; }
+                }
+            </style>
+          </head>
+          <body>${handoutBody}</body>
+          </html>
+        `);
+        w.document.close();
+      } else {
+        alert('Please allow pop-ups to generate the handout.');
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('newRoundBtn').addEventListener('click', newRound);
+      document.getElementById('startBtn').addEventListener('click', startTimer);
+      document.getElementById('stopBtn').addEventListener('click', calculateScore);
+      document.getElementById('rulesBtn').addEventListener('click', () => {
+        document.getElementById('rulesModal').style.display = 'flex';
+      });
+      document.getElementById('closeRulesBtn').addEventListener('click', () => {
+        document.getElementById('rulesModal').style.display = 'none';
+      });
+      document.getElementById('setTimerBtn').addEventListener('click', setTime);
+      document.getElementById('handoutBtn').addEventListener('click', buildHandoutHTML);
+
+      newRound();
+    });
+  </script>
+</body>
+</html>
